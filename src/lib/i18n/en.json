@@ -16,7 +16,8 @@
       "notifications": "Notifications",
       "display": "Display",
       "privacy": "Privacy",
-      "about": "About"
+      "about": "About",
+      "connections": "Connections"
     },
     "chat": {
       "display": {
@@ -102,6 +103,12 @@
       "privacyNotSavedMessage": "Crash reporting is off for this session, but your choice could not be saved. Please try again.",
       "notificationsDisabledTitle": "Notifications Disabled",
       "notificationsDisabledMessage": "Enable notifications for OpenCode in your device settings to receive alerts."
+    },
+    "connections": {
+      "backup": {
+        "label": "Back up connections",
+        "description": "Export or import your saved servers, protected by a password"
+      }
     }
   },
   "session": {
@@ -291,7 +298,8 @@
     "connectionsTab": "Connections",
     "settingsTab": "Settings",
     "addConnectionTitle": "Add Connection",
-    "editConnectionTitle": "Edit Connection"
+    "editConnectionTitle": "Edit Connection",
+    "backupTitle": "Connections Backup"
   },
   "connectionsList": {
     "activeBadge": "Active",
@@ -554,5 +562,30 @@
     "playBody": "Version {{version}} is rolling out in stages. Play will offer it when it reaches your account. You're on {{current}}.",
     "playAction": "Check Play",
     "playRollingOut": "rolling out in stages"
+  },
+  "backup": {
+    "intro": "A backup holds every saved connection with its password or pairing token, encrypted with a password you choose. Keep the backup and the password apart.",
+    "exportTitle": "Export",
+    "exportHint": "Saved connections: {{count}}. The backup is one line of text: share it to a notes app, a file or a message to yourself.",
+    "passwordLabel": "Backup password",
+    "confirmLabel": "Repeat the password",
+    "exportButton": "Create backup",
+    "shareButton": "Share",
+    "copyButton": "Copy",
+    "importTitle": "Import",
+    "importHint": "Paste a backup and enter its password. Connections that are already saved are skipped.",
+    "pastePlaceholder": "ocm-backup:1:…",
+    "pasteButton": "Paste from clipboard",
+    "importButton": "Import",
+    "alerts": {
+      "title": "Connections backup",
+      "mismatch": "The two passwords are not the same.",
+      "weakPassword": "The password must have at least 8 characters.",
+      "empty": "There are no saved connections to export.",
+      "wrongPassword": "Wrong password, or the backup is damaged.",
+      "damaged": "This is not a connections backup, or it is damaged.",
+      "copied": "Backup copied. Clear the clipboard after you save it.",
+      "imported": "Added: {{added}}. Already saved, skipped: {{skipped}}."
+    }
   }
 }

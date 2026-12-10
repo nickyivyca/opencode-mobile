@@ -16,7 +16,8 @@
       "notifications": "通知",
       "display": "表示",
       "privacy": "プライバシー",
-      "about": "このアプリについて"
+      "about": "このアプリについて",
+      "connections": "接続"
     },
     "chat": {
       "display": {
@@ -102,6 +103,12 @@
       "privacyNotSavedMessage": "このセッションではクラッシュレポートはオフですが、選択内容を保存できませんでした。もう一度お試しください。",
       "notificationsDisabledTitle": "通知がオフです",
       "notificationsDisabledMessage": "アラートを受け取るには、端末の設定でOpenCodeの通知をオンにしてください。"
+    },
+    "connections": {
+      "backup": {
+        "label": "接続をバックアップ",
+        "description": "保存したサーバーをパスワード付きでエクスポート・インポートします"
+      }
     }
   },
   "session": {
@@ -291,7 +298,8 @@
     "connectionsTab": "接続",
     "settingsTab": "設定",
     "addConnectionTitle": "接続を追加",
-    "editConnectionTitle": "接続を編集"
+    "editConnectionTitle": "接続を編集",
+    "backupTitle": "接続のバックアップ"
   },
   "connectionsList": {
     "activeBadge": "使用中",
@@ -554,5 +562,30 @@
     "playBody": "バージョン{{version}}は段階的に配信されています。お使いのアカウントに配信が届き次第、Playで更新できます。現在のバージョンは{{current}}です。",
     "playAction": "Playで確認",
     "playRollingOut": "段階的に配信中"
+  },
+  "backup": {
+    "intro": "バックアップには、保存したすべての接続とそのパスワードまたはペアリングトークンが含まれ、指定したパスワードで暗号化されます。バックアップとパスワードは別々に保管してください。",
+    "exportTitle": "エクスポート",
+    "exportHint": "保存済みの接続: {{count}}。バックアップは1行のテキストです。メモアプリやファイル、自分宛てのメッセージに共有してください。",
+    "passwordLabel": "バックアップのパスワード",
+    "confirmLabel": "パスワードをもう一度入力",
+    "exportButton": "バックアップを作成",
+    "shareButton": "共有",
+    "copyButton": "コピー",
+    "importTitle": "インポート",
+    "importHint": "バックアップを貼り付けてパスワードを入力します。すでに保存されている接続はスキップされます。",
+    "pastePlaceholder": "ocm-backup:1:…",
+    "pasteButton": "クリップボードから貼り付け",
+    "importButton": "インポート",
+    "alerts": {
+      "title": "接続のバックアップ",
+      "mismatch": "2つのパスワードが一致しません。",
+      "weakPassword": "パスワードは8文字以上にしてください。",
+      "empty": "エクスポートする接続がありません。",
+      "wrongPassword": "パスワードが違うか、バックアップが破損しています。",
+      "damaged": "接続のバックアップではないか、破損しています。",
+      "copied": "バックアップをコピーしました。保存後はクリップボードを消去してください。",
+      "imported": "追加: {{added}}。保存済みのためスキップ: {{skipped}}。"
+    }
   }
 }

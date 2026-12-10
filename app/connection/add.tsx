@@ -22,6 +22,7 @@ import { probeConnection, shareReport } from "../../src/lib/diagnostics"
 import { captureDiagnostic } from "../../src/lib/sentry"
 import { parseUrl } from "../../src/lib/diagnostics-classify"
 import { buildAuth } from "../../src/lib/auth"
+import { parsePairingLink, redeemPairingLink, PairingError } from "../../src/lib/pairing"
 import { AnalyticsEvent, track } from "../../src/lib/analytics"
 import { submitWaitlistSignup, buildWaitlistMailtoUrl, needsManualEscapeHatch, type QueuedSignup } from "../../src/lib/waitlist"
 import { flushPendingSignups, queuePendingSignup, readPendingSignups, dropPendingSignup } from "../../src/lib/waitlist-queue-storage"
@@ -101,15 +102,45 @@ export default function AddConnectionScreen() {
     return `${scheme}://${host}:${finalPort}`
   }
 
+  // A pasted opencode 2 pairing link replaces the address and the password:
+  // redeem it once, then show the server URL and keep the token as the
+  // password, so a retry after a failed save does not need a new link.
+  const redeemPastedLink = async (): Promise<{ url: string; secret: string } | null | "failed"> => {
+    const link = parsePairingLink(ip)
+    if (!link) return null
+    try {
+      const token = await redeemPairingLink(link)
+      setIp(link.baseUrl)
+      setPassword(token)
+      return { url: link.baseUrl, secret: token }
+    } catch (err) {
+      const expired = err instanceof PairingError && err.kind === "expired"
+      Alert.alert(
+        t("connection.add.alerts.pairingFailedTitle"),
+        expired
+          ? t("connection.add.alerts.pairingExpiredMessage")
+          : t("connection.add.alerts.pairingFailedMessage", { error: err instanceof Error ? err.message : String(err) }),
+      )
+      return "failed"
+    }
+  }
+
   const handleQuickConnect = async () => {
-    const serverUrl = buildUrl()
+    setIsConnecting(true)
+    const paired = await redeemPastedLink()
+    if (paired === "failed") {
+      setIsConnecting(false)
+      return
+    }
+    const serverUrl = paired ? paired.url : buildUrl()
+    const secret = paired ? paired.secret : password
     if (!serverUrl) {
+      setIsConnecting(false)
       Alert.alert(t("common.error"), t("connection.add.alerts.enterIp"))
       return
     }
 
-    track(AnalyticsEvent.ConnectionFormSubmitted, { mode: "quick" })
-    setIsConnecting(true)
+    track(AnalyticsEvent.ConnectionFormSubmitted, { mode: paired ? "pairing" : "quick" })
 
     // Test connection first. Quick Connect has no username field, so the
     // connection is intentionally saved without one — buildAuth() defaults
@@ -124,7 +155,7 @@ export default function AddConnectionScreen() {
         url: serverUrl,
       },
       "onboarding",
-      password || undefined,
+      secret || undefined,
     )
 
     if (result.ok) {
@@ -140,7 +171,7 @@ export default function AddConnectionScreen() {
             api: result.api,
             serverVersion: result.serverVersion,
           },
-          password || undefined,
+          secret || undefined,
         )
         setIsConnecting(false)
         router.back()
@@ -153,7 +184,7 @@ export default function AddConnectionScreen() {
       }
     } else {
       // Failed: run active diagnostics, capture to Sentry, offer a shareable report.
-      const report = await probeConnection(serverUrl, buildAuth(undefined, password))
+      const report = await probeConnection(serverUrl, buildAuth(undefined, secret))
       captureDiagnostic(report)
       setIsConnecting(false)
       Alert.alert(
@@ -364,6 +395,7 @@ export default function AddConnectionScreen() {
             testID="connect-port-input"
           />
         </View>
+        <Text style={[styles.usernameHint, isDark && styles.hintDark]}>{t("connection.add.quick.pairingHint")}</Text>
 
         {/* Optional name */}
         <Text style={[styles.label, isDark && styles.labelDark]}>{t("connection.add.quick.nameOptionalLabel")}</Text>

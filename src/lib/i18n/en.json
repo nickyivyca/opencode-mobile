@@ -239,7 +239,8 @@
         "connectCardTitle": "OpenCode Connect",
         "connectCardBadge": "Coming Soon",
         "connectCardDesc": "Bridge your phone to your opencode server — no tunnel setup, no firewall config. One-tap connect from anywhere.",
-        "advancedLink": "Advanced options (tunnels, cloud, auth)"
+        "advancedLink": "Advanced options (tunnels, cloud, auth)",
+        "pairingHint": "opencode 2: you can paste a link from `opencode pair` here instead. It fills in the address and signs in without a password."
       },
       "waitlist": {
         "successText": "You're on the list — we'll email you when OpenCode Connect is ready.",
@@ -262,7 +263,10 @@
       },
       "alerts": {
         "enterIp": "Please enter your computer's IP address",
-        "connectionFailedMessage": "{{summary}}\n\nTarget: {{target}}\nError: {{error}}"
+        "connectionFailedMessage": "{{summary}}\n\nTarget: {{target}}\nError: {{error}}",
+        "pairingFailedTitle": "Pairing failed",
+        "pairingExpiredMessage": "The pairing link expired or was already used. Run `opencode pair` on the server for a new link.",
+        "pairingFailedMessage": "Could not pair with the server: {{error}}"
       }
     },
     "edit": {

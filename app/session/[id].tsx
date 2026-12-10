@@ -96,6 +96,13 @@ const BUILTIN_COMMANDS: SlashCommand[] = [
     icon: "person-outline",
     type: "builtin",
   },
+  {
+    trigger: "compact",
+    title: "Compact Session",
+    description: "Summarize the history to free context",
+    icon: "contract-outline",
+    type: "builtin",
+  },
 ]
 
 function getShortDir(dir?: string): string | null {
@@ -718,11 +725,25 @@ export default function SessionScreen() {
     }
   }, [currentSession?.id, messages?.length])
 
+  // /compact is client-side in opencode's own apps too: the server does not
+  // list it in GET /command, so the app calls the compaction endpoint itself.
+  const runCompact = useCallback(() => {
+    if (!sessionClient || !currentSession) return
+    sessionClient.session.compact(currentSession.id, model || undefined).catch((err: unknown) => {
+      console.error("Compact failed:", err)
+      Alert.alert(t("session.alerts.compactFailedTitle"), t("session.alerts.compactFailedMessage"))
+    })
+  }, [sessionClient, currentSession?.id, model, t])
+
   // Slash command handler
   const handleSlashSelect = useCallback(
     (cmd: SlashCommand) => {
       if (cmd.type === "builtin") {
         switch (cmd.trigger) {
+          case "compact":
+            setInput("")
+            runCompact()
+            return
           case "new":
             router.back()
             return
@@ -738,7 +759,7 @@ export default function SessionScreen() {
       }
       setInput(`/${cmd.trigger} `)
     },
-    [router, cycleAgent],
+    [router, cycleAgent, runCompact],
   )
 
   // --- Image picking ---
@@ -864,6 +885,10 @@ export default function SessionScreen() {
     if (text.startsWith("/") && files.length === 0) {
       const [cmdName, ...args] = text.split(" ")
       const name = cmdName.slice(1)
+      if (name === "compact" && !serverCommands.some((c) => c.name === "compact")) {
+        runCompact()
+        return
+      }
       const match = serverCommands.find((c) => c.name === name)
       if (match && sessionClient && currentSession) {
         sessionClient.session

@@ -177,6 +177,8 @@
       "authRequiredMessage": "送信するには生体認証が必要です。もう一度お試しください。",
       "sendFailedTitle": "メッセージを送信できませんでした",
       "sendFailedMessage": "メッセージを送信できませんでした。接続を確認して、もう一度お試しください。",
+      "compactFailedTitle": "圧縮できませんでした",
+      "compactFailedMessage": "セッションを圧縮できませんでした。接続を確認して、もう一度お試しください。",
       "replyFailedTitle": "返信に失敗しました",
       "replyFailedMessage": "回答を送信できませんでした。もう一度お試しください。",
       "rejectFailedTitle": "拒否に失敗しました",

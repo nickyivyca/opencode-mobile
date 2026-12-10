@@ -748,6 +748,15 @@ function createV2Client(config: ClientConfig) {
         })
       },
 
+      // v2 queues the compaction: it runs before the next model call, ahead of
+      // queued messages. The model argument exists for v1 parity only.
+      compact: async (sessionID: string, _model?: { providerID: string; modelID: string }): Promise<void> => {
+        await request(config, `/api/session/${sessionID}/compact`, {
+          method: "POST",
+          body: JSON.stringify({}),
+        })
+      },
+
       // v2 replaces abort with interrupt (POST returns {interrupted}).
       abort: async (sessionID: string): Promise<boolean> => {
         const body = await request<{ interrupted?: boolean }>(config, `/api/session/${sessionID}/interrupt`, {

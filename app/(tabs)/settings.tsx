@@ -13,6 +13,7 @@ import {
   Pressable,
 } from "react-native"
 import { Ionicons } from "@expo/vector-icons"
+import { router } from "expo-router"
 import { useTranslation } from "react-i18next"
 import { useAuth } from "../../src/stores/auth"
 import { useSettings } from "../../src/stores/settings"
@@ -296,6 +297,17 @@ export default function SettingsScreen() {
               trackColor={{ false: "#767577", true: "#22c55e" }}
             />
           }
+        />
+      </SettingSection>
+
+      <SettingSection title={t("settings.sections.connections")} isDark={isDark}>
+        <SettingRow
+          icon="archive-outline"
+          label={t("settings.connections.backup.label")}
+          description={t("settings.connections.backup.description")}
+          isDark={isDark}
+          onPress={() => router.push("/connection/backup")}
+          right={<Ionicons name="chevron-forward" size={20} color={isDark ? "#666666" : "#999999"} />}
         />
       </SettingSection>
 

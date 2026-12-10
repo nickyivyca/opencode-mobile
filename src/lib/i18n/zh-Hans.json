@@ -16,7 +16,8 @@
       "notifications": "通知",
       "display": "显示",
       "privacy": "隐私",
-      "about": "关于"
+      "about": "关于",
+      "connections": "连接"
     },
     "chat": {
       "display": {
@@ -102,6 +103,12 @@
       "privacyNotSavedMessage": "本次会话已关闭崩溃报告，但您的选择未能保存。请重试。",
       "notificationsDisabledTitle": "通知已关闭",
       "notificationsDisabledMessage": "请在设备设置中为 OpenCode 启用通知以接收提醒。"
+    },
+    "connections": {
+      "backup": {
+        "label": "备份连接",
+        "description": "以密码保护导出或导入已保存的服务器"
+      }
     }
   },
   "session": {
@@ -285,7 +292,8 @@
     "connectionsTab": "连接",
     "settingsTab": "设置",
     "addConnectionTitle": "添加连接",
-    "editConnectionTitle": "编辑连接"
+    "editConnectionTitle": "编辑连接",
+    "backupTitle": "连接备份"
   },
   "connectionsList": {
     "activeBadge": "当前使用",
@@ -548,5 +556,30 @@
     "playBody": "版本 {{version}} 正在分阶段推出。当推送到达你的账号时，Play 会提供更新。你当前使用的是 {{current}}。",
     "playAction": "查看 Play",
     "playRollingOut": "分阶段推出中"
+  },
+  "backup": {
+    "intro": "备份包含所有已保存的连接及其密码或配对令牌，并用你选择的密码加密。请将备份和密码分开保存。",
+    "exportTitle": "导出",
+    "exportHint": "已保存的连接：{{count}}。备份是一行文本：可分享到笔记应用、文件或发给自己的消息。",
+    "passwordLabel": "备份密码",
+    "confirmLabel": "再次输入密码",
+    "exportButton": "创建备份",
+    "shareButton": "分享",
+    "copyButton": "复制",
+    "importTitle": "导入",
+    "importHint": "粘贴备份并输入其密码。已保存的连接会被跳过。",
+    "pastePlaceholder": "ocm-backup:1:…",
+    "pasteButton": "从剪贴板粘贴",
+    "importButton": "导入",
+    "alerts": {
+      "title": "连接备份",
+      "mismatch": "两次输入的密码不一致。",
+      "weakPassword": "密码至少需要 8 个字符。",
+      "empty": "没有可导出的已保存连接。",
+      "wrongPassword": "密码错误，或备份已损坏。",
+      "damaged": "这不是连接备份，或已损坏。",
+      "copied": "备份已复制。保存后请清空剪贴板。",
+      "imported": "已添加：{{added}}。已存在而跳过：{{skipped}}。"
+    }
   }
 }

@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "OpenCode",
+    "name": "OpenCode Fork",
     "slug": "opencode-mobile",
     "version": "0.4.36",
     "orientation": "default",
@@ -34,7 +34,7 @@
       }
     },
     "android": {
-      "package": "cc.agentlabs.opencode",
+      "package": "io.github.nickyivyca.opencode",
       "versionCode": 63,
       "usesCleartextTraffic": true,
       "adaptiveIcon": {

@@ -28,3 +28,8 @@ android/app/src/main/assets/index.android.bundle
 artifacts/screenshots/
 positive-S*.png
 negative-S*.png
+
+# Fork: never commit signing or EAS credentials
+credentials.json
+*.p12
+*.pem

@@ -23,7 +23,7 @@ import { BackupError, decryptBackup, encryptBackup } from "../../src/lib/connect
 
 // Password-protected export and import of saved connections. The backup is
 // one line of text: share it to any app that keeps text (notes, files,
-// Seafile, a message to yourself) and paste it back after a reinstall.
+// a cloud folder, a message to yourself) and paste it back after a reinstall.
 export default function ConnectionBackupScreen() {
   const isDark = useColorScheme() === "dark"
   const { t } = useTranslation()

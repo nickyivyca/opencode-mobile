@@ -223,6 +223,13 @@ function RootLayout() {
                   presentation: "modal",
                 }}
               />
+              <Stack.Screen
+                name="connection/backup"
+                options={{
+                  title: t("nav.backupTitle"),
+                  presentation: "modal",
+                }}
+              />
             </Stack>
               <StatusBar style={isDark ? "light" : "dark"} />
             </AuthGate>

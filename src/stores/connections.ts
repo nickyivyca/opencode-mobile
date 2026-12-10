@@ -8,6 +8,7 @@ import { addBreadcrumb } from "../lib/sentry"
 import { AnalyticsEvent, classifyConnectionError, track, type ConnectionTestSource } from "../lib/analytics"
 import { buildAuth } from "../lib/auth"
 import { stripTrailingSlash } from "../lib/path-utils"
+import { planImport, toExported, type ExportedConnection } from "../lib/connections-backup"
 
 const CONNECTIONS_KEY = "opencode_connections"
 const PASSWORDS_PREFIX = "opencode_password_"
@@ -59,6 +60,10 @@ interface ConnectionsState {
   switchDirectory: (directory?: string) => Promise<void>
   // Record a directory as recently used
   addRecentDirectory: (directory: string) => Promise<void>
+  // Backup: every saved connection with its password or pairing token
+  exportConnections: () => Promise<ExportedConnection[]>
+  // Restore: add the connections not already saved
+  importConnections: (connections: ExportedConnection[]) => Promise<{ added: number; skipped: number }>
 }
 
 function generateId(): string {
@@ -426,5 +431,26 @@ export const useConnections = create<ConnectionsState>((set, get) => ({
     const updated = [directory, ...current.filter((d) => d !== directory)].slice(0, MAX_RECENT_DIRS)
     set({ recentDirectories: updated })
     await SecureStore.setItemAsync(RECENT_DIRS_KEY, JSON.stringify(updated))
+  },
+
+  exportConnections: async () => {
+    const out: ExportedConnection[] = []
+    for (const c of get().connections) {
+      const password = await SecureStore.getItemAsync(`${PASSWORDS_PREFIX}${c.id}`)
+      out.push(toExported(c, password))
+    }
+    return out
+  },
+
+  // Adds one at a time through addConnection, so the first import on an empty
+  // app becomes the active connection exactly as a hand-added one would. No
+  // probe here: each connection is probed when it is first used.
+  importConnections: async (imported) => {
+    const { add, skip } = planImport(get().connections, imported)
+    for (const c of add) {
+      const { password, ...connection } = c
+      await get().addConnection(connection, password)
+    }
+    return { added: add.length, skipped: skip.length }
   },
 }))

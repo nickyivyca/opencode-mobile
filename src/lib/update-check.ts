@@ -42,8 +42,10 @@ export type { AvailableUpdate, UpdateChannel } from "./update-check-policy"
 /** Same source Sentry uses for `release`, so the two always agree. */
 export const CURRENT_VERSION = (appJson as { expo?: { version?: string } }).expo?.version ?? "unknown"
 
-const RELEASES_API = "https://api.github.com/repos/dzianisv/opencode-mobile/releases/latest"
-const RELEASES_PAGE = "https://github.com/dzianisv/opencode-mobile/releases/latest"
+// Fork: builds are signed with our own key, so an upstream APK cannot install
+// over them. Look for releases of this fork only (none published = no banner).
+const RELEASES_API = "https://api.github.com/repos/nickyivyca/opencode-mobile/releases/latest"
+const RELEASES_PAGE = "https://github.com/nickyivyca/opencode-mobile/releases/latest"
 const TIMEOUT_MS = 8000
 
 const storage: UpdateStorage = {

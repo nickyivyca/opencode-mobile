@@ -237,7 +237,8 @@
         "connectCardTitle": "OpenCode Connect",
         "connectCardBadge": "即将上线",
         "connectCardDesc": "将手机桥接到您的 opencode 服务器 — 无需配置隧道或防火墙。一键连接，随时随地。",
-        "advancedLink": "高级选项（隧道、云端、身份验证）"
+        "advancedLink": "高级选项（隧道、云端、身份验证）",
+        "pairingHint": "opencode 2：也可以在此粘贴 `opencode pair` 生成的链接。它会填入地址，并无需密码即可登录。"
       },
       "waitlist": {
         "successText": "您已加入候补名单 — OpenCode Connect 准备就绪时我们会通过邮件通知您。",
@@ -260,7 +261,10 @@
       },
       "alerts": {
         "enterIp": "请输入您电脑的 IP 地址",
-        "connectionFailedMessage": "{{summary}}\n\n目标：{{target}}\n错误：{{error}}"
+        "connectionFailedMessage": "{{summary}}\n\n目标：{{target}}\n错误：{{error}}",
+        "pairingFailedTitle": "配对失败",
+        "pairingExpiredMessage": "配对链接已过期或已被使用。请在服务器上运行 `opencode pair` 获取新链接。",
+        "pairingFailedMessage": "无法与服务器配对：{{error}}"
       }
     },
     "edit": {

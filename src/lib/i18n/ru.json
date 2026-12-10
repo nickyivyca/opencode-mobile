@@ -237,7 +237,8 @@
         "connectCardTitle": "OpenCode Connect",
         "connectCardBadge": "Скоро",
         "connectCardDesc": "Свяжите телефон с вашим сервером opencode — без настройки туннелей и фаервола. Подключение в одно касание откуда угодно.",
-        "advancedLink": "Расширенные настройки (туннели, облако, аутентификация)"
+        "advancedLink": "Расширенные настройки (туннели, облако, аутентификация)",
+        "pairingHint": "opencode 2: сюда можно вставить ссылку из `opencode pair`. Она заполнит адрес и выполнит вход без пароля."
       },
       "waitlist": {
         "successText": "Вы в списке — мы напишем вам, когда OpenCode Connect будет готов.",
@@ -260,7 +261,10 @@
       },
       "alerts": {
         "enterIp": "Введите IP-адрес вашего компьютера",
-        "connectionFailedMessage": "{{summary}}\n\nЦель: {{target}}\nОшибка: {{error}}"
+        "connectionFailedMessage": "{{summary}}\n\nЦель: {{target}}\nОшибка: {{error}}",
+        "pairingFailedTitle": "Не удалось выполнить сопряжение",
+        "pairingExpiredMessage": "Срок действия ссылки истёк, или она уже использована. Выполните `opencode pair` на сервере, чтобы получить новую.",
+        "pairingFailedMessage": "Не удалось выполнить сопряжение с сервером: {{error}}"
       }
     },
     "edit": {

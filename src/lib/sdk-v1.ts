@@ -207,6 +207,8 @@ export interface HealthResponse {
 }
 
 const REQUEST_TIMEOUT_MS = 30_000
+// A v1 summarize call answers only after the model has written the summary.
+const COMPACT_TIMEOUT_MS = 10 * 60_000
 
 // Thrown by request() on a non-2xx response. Carries the HTTP status so
 // callers can distinguish e.g. 404 (older server, endpoint missing) from
@@ -560,6 +562,20 @@ export function createV1Client(config: ClientConfig) {
       },
 
       abort: (sessionID: string) => request<boolean>(config, `/session/${sessionID}/abort`, { method: "POST" }),
+
+      // v1 compaction: the server summarizes the history with the given model.
+      compact: async (sessionID: string, model?: { providerID: string; modelID: string }): Promise<void> => {
+        if (!model) throw new Error("Compacting needs a model on this server")
+        await request<boolean>(
+          config,
+          `/session/${sessionID}/summarize`,
+          {
+            method: "POST",
+            body: JSON.stringify({ providerID: model.providerID, modelID: model.modelID, auto: false }),
+          },
+          COMPACT_TIMEOUT_MS,
+        )
+      },
 
       diff: (sessionID: string, messageID?: string) => {
         const qs = messageID ? `?messageID=${messageID}` : ""

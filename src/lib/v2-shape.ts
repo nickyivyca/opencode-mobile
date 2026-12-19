@@ -1277,12 +1277,18 @@ export class V2EventTranslator {
 
       case "permission.replied":
       case "permission.rejected": {
-        if (!d.id) return []
-        const known = pendingRequestInfo(d.id)
-        forgetPendingRequest(d.id)
+        // A 2.x server names the request `data.requestID` (PermissionReplied:
+        // {sessionID, requestID, reply}); there is no `data.id`. Reading only
+        // `d.id` dropped every reply, so an ask answered elsewhere (another
+        // client, a plugin) kept its card until the screen refocused.
+        // `d.id` stays as a fallback for servers that send it.
+        const requestID = (d.requestID ?? d.id) as string | undefined
+        if (!requestID) return []
+        const known = pendingRequestInfo(requestID)
+        forgetPendingRequest(requestID)
         const sid = d.sessionID ?? known?.sessionID
         if (!sid) return []
-        return [ev("permission.replied", { sessionID: sid, requestID: d.id })]
+        return [ev("permission.replied", { sessionID: sid, requestID })]
       }
 
       case "form.created": {

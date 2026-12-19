@@ -1,7 +1,7 @@
 # OpenCode Mobile
 
 > **This is a fork** of [dzianisv/opencode-mobile](https://github.com/dzianisv/opencode-mobile)
-> (branch `feat/nicky`). It adds four changes, each also on its own branch based on upstream
+> (branch `feat/nicky`). It adds five changes, each also on its own branch based on upstream
 > `main`, so it can be taken alone:
 >
 > | Feature | Branch |
@@ -10,6 +10,7 @@
 > | Sign in with an opencode 2.x pairing link (`opencode pair`): paste the link, the app redeems it for a token | `feat/pairing-link` |
 > | Password-protected export and import of saved connections (scrypt + AES-256-GCM, one line of text) | `feat/connection-backup` |
 > | Fix: unsent composer text is kept per session, across leaving the session and app restarts | `feat/draft-persistence` |
+> | Fix: on an opencode 2.x server, a permission card goes away when the ask is answered elsewhere (2.x names the request `requestID`) | `fix/v2-permission-replied` |
 >
 > Builds of this branch use the app ID `io.github.nickyivyca.opencode`, so they install beside the
 > upstream app. They are built without telemetry keys. The rest of this README is upstream's.

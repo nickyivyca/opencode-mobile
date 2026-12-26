@@ -302,9 +302,10 @@ export default function SessionsScreen() {
   const switchInFlight = useRef(false)
   const activateGroupDirectory = useCallback(
     async (directory: string) => {
-      if (!activeConnection) return
+      const state = useConnections.getState()
+      if (!state.activeConnection) return
       if (switchInFlight.current) return
-      if (isActiveDirectory(directory, activeConnection.directory, currentProject?.path?.absolute)) return
+      if (isActiveDirectory(directory, state.activeConnection.directory, state.currentProject?.path?.absolute)) return
       switchInFlight.current = true
       try {
         await handleSwitchDirectory(directory)
@@ -318,7 +319,7 @@ export default function SessionsScreen() {
         switchInFlight.current = false
       }
     },
-    [activeConnection, currentProject?.path?.absolute, handleSwitchDirectory, t],
+    [handleSwitchDirectory, t],
   )
 
   useFocusEffect(
@@ -632,7 +633,7 @@ export default function SessionsScreen() {
           {shortPath && (
             <>
               <Ionicons name="folder" size={14} color={isDark ? "#888888" : "#666666"} />
-              <Text style={[styles.projectPath, isDark && styles.metaDark]} numberOfLines={1}>
+              <Text testID="connection-project-path" style={[styles.projectPath, isDark && styles.metaDark]} numberOfLines={1}>
                 {shortPath}
               </Text>
             </>

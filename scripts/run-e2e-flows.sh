@@ -11,6 +11,13 @@ set -uo pipefail
 
 ROOT="$(pwd)"                       # capture BEFORE any cd, so diag paths are absolute
 APK="android/app/build/outputs/apk/release/app-release.apk"
+# Read the package from app.json so forks with their own Android app ID run
+# the same flows. Flows use appId: ${APP_ID || "..."} to accept this override.
+APP_ID="$(node -p "require('./app.json').expo.android.package")"
+if [ -z "$APP_ID" ]; then
+  echo "::error::app.json expo.android.package is missing"
+  exit 1
+fi
 # CORE = the activation coverage issue #90 verified green (consent -> connect
 # -> send, and the connect-time-401 visible-error case). A failure here fails
 # the job — this is the suite's actual regression gate.
@@ -168,7 +175,7 @@ rc=0
 if [ "${HEADER_RACE_ONLY:-0}" != "1" ] && [ "${MATH_ONLY:-0}" != "1" ]; then
 for f in "${CORE_FLOWS[@]}"; do
   echo "--- flow (core, blocking): $f ---"
-  if ! maestro test --debug-output "$ROOT/artifacts/diag/maestro-$f" "$ROOT/.maestro/flows/$f.yaml"; then
+  if ! maestro test -e "APP_ID=$APP_ID" --debug-output "$ROOT/artifacts/diag/maestro-$f" "$ROOT/.maestro/flows/$f.yaml"; then
     echo "::error::Maestro flow failed: $f"
     rc=1
     break
@@ -181,7 +188,7 @@ done
 echo "== newer flows (non-blocking, tracked for hardening) =="
 for f in "${NEWER_FLOWS[@]}"; do
   echo "--- flow (newer, non-blocking): $f ---"
-  if maestro test --debug-output "$ROOT/artifacts/diag/maestro-$f" "$ROOT/.maestro/flows/$f.yaml"; then
+  if maestro test -e "APP_ID=$APP_ID" --debug-output "$ROOT/artifacts/diag/maestro-$f" "$ROOT/.maestro/flows/$f.yaml"; then
     echo "== newer flow PASSED: $f =="
   else
     echo "::warning::newer flow FAILED (non-blocking): $f"
@@ -201,12 +208,12 @@ echo "== bounded-text ANR verdict (issue 335) =="
 adb logcat -d > "$ROOT/artifacts/diag/logcat-bounded-text.txt" 2>&1 || true
 ANR_LOG="$ROOT/artifacts/diag/logcat-bounded-text.txt"
 anr_rc=0
-if grep -q 'ANR in cc.agentlabs.opencode' "$ANR_LOG"; then
-  echo "::error::REPRODUCED issue 335: ANR in cc.agentlabs.opencode found in logcat"
-  grep -B 5 -A 25 'ANR in cc.agentlabs.opencode' "$ANR_LOG" | head -n 120 || true
+if grep -q "ANR in $APP_ID" "$ANR_LOG"; then
+  echo "::error::REPRODUCED issue 335: ANR in $APP_ID found in logcat"
+  grep -B 5 -A 25 "ANR in $APP_ID" "$ANR_LOG" | head -n 120 || true
   anr_rc=1
 else
-  echo "no ANR in cc.agentlabs.opencode in logcat"
+  echo "no ANR in $APP_ID in logcat"
 fi
 if grep -q 'Input dispatching timed out' "$ANR_LOG"; then
   echo "::error::REPRODUCED issue 335: input dispatching timed out (ANR) found in logcat"
@@ -222,9 +229,9 @@ if grep -q 'FATAL EXCEPTION' "$ANR_LOG"; then
 else
   echo "no FATAL EXCEPTION in logcat"
 fi
-if grep -q 'Process cc.agentlabs.opencode.*has died' "$ANR_LOG"; then
+if grep -q "Process $APP_ID.*has died" "$ANR_LOG"; then
   echo "::error::app process died during core/newer flows"
-  grep 'Process cc.agentlabs.opencode.*has died' "$ANR_LOG" | head -n 20 || true
+  grep "Process $APP_ID.*has died" "$ANR_LOG" | head -n 20 || true
   anr_rc=1
 else
   echo "no app process death in logcat"
@@ -232,7 +239,7 @@ fi
 # Informational only: between flows the app may legitimately be
 # backgrounded, so a missing pid here is not by itself a failure — the
 # greps above are the verdict.
-app_pid=$(adb shell pidof cc.agentlabs.opencode 2>/dev/null | tr -d '\r' || true)
+app_pid=$(adb shell pidof "$APP_ID" 2>/dev/null | tr -d '\r' || true)
 if [ -n "$app_pid" ]; then
   echo "app process alive after core/newer flows: pid $app_pid"
 else
@@ -256,7 +263,7 @@ fi
 if [ "${MATH_ONLY:-0}" != "1" ]; then
 echo "== header-race flow (issues 325 + 357) =="
 race_rc=0
-if maestro test --debug-output "$ROOT/artifacts/diag/maestro-header-race-325" "$ROOT/.maestro/flows/header-race-325.yaml"; then
+if maestro test -e "APP_ID=$APP_ID" --debug-output "$ROOT/artifacts/diag/maestro-header-race-325" "$ROOT/.maestro/flows/header-race-325.yaml"; then
   echo "== header-race flow PASSED =="
 else
   echo "::error::header-race flow FAILED"
@@ -301,14 +308,14 @@ if grep -q 'FATAL EXCEPTION' "$RACE_LOG"; then
 else
   echo "no FATAL EXCEPTION in logcat"
 fi
-if grep -q 'Process cc.agentlabs.opencode.*has died' "$RACE_LOG"; then
+if grep -q "Process $APP_ID.*has died" "$RACE_LOG"; then
   echo "::error::app process died during header-race cycles (PID not unchanged)"
-  grep 'Process cc.agentlabs.opencode.*has died' "$RACE_LOG" | head -n 20 || true
+  grep "Process $APP_ID.*has died" "$RACE_LOG" | head -n 20 || true
   race_rc=1
 else
   echo "no app process death in logcat (PID unchanged across cycles)"
 fi
-app_pid=$(adb shell pidof cc.agentlabs.opencode 2>/dev/null | tr -d '\r' || true)
+app_pid=$(adb shell pidof "$APP_ID" 2>/dev/null | tr -d '\r' || true)
 if [ -n "$app_pid" ]; then
   echo "app process alive after header-race cycles: pid $app_pid"
 else
@@ -329,7 +336,7 @@ fi
 if [ "${MATH_ONLY:-0}" = "1" ]; then
   echo "== math flow (issue 361), fontScale 1.0 light =="
   math_rc=0
-  if maestro test --debug-output "$ROOT/artifacts/diag/maestro-math-361" "$ROOT/.maestro/flows/math-361.yaml"; then
+  if maestro test -e "APP_ID=$APP_ID" --debug-output "$ROOT/artifacts/diag/maestro-math-361" "$ROOT/.maestro/flows/math-361.yaml"; then
     echo "== math flow PASSED (fontScale 1.0) =="
   else
     echo "::error::math flow FAILED (fontScale 1.0)"
@@ -342,7 +349,7 @@ if [ "${MATH_ONLY:-0}" = "1" ]; then
   adb shell settings put system font_scale 2.0 || true
   adb shell cmd uimode night yes || true
   echo "== math flow (issue 361), fontScale 2.0 dark =="
-  if maestro test --debug-output "$ROOT/artifacts/diag/maestro-math-361-fs20" "$ROOT/.maestro/flows/math-361-fs20.yaml"; then
+  if maestro test -e "APP_ID=$APP_ID" --debug-output "$ROOT/artifacts/diag/maestro-math-361-fs20" "$ROOT/.maestro/flows/math-361-fs20.yaml"; then
     echo "== math flow PASSED (fontScale 2.0 dark) =="
   else
     echo "::error::math flow FAILED (fontScale 2.0 dark)"
@@ -357,7 +364,7 @@ if [ "${MATH_ONLY:-0}" = "1" ]; then
   echo "== math logcat verdict =="
   adb logcat -d > "$ROOT/artifacts/diag/logcat-math.txt" 2>&1 || true
   MATH_LOG="$ROOT/artifacts/diag/logcat-math.txt"
-  if grep -qE 'ANR in cc.agentlabs.opencode|Input dispatching timed out|FATAL EXCEPTION|Process cc.agentlabs.opencode.*has died|child already has a parent|Invalid clipping state' "$MATH_LOG"; then
+  if grep -qE "ANR in $APP_ID|Input dispatching timed out|FATAL EXCEPTION|Process $APP_ID.*has died|child already has a parent|Invalid clipping state" "$MATH_LOG"; then
     echo "::error::REPRODUCED crash/ANR during math flow"
     grep -B 5 -A 25 -E 'ANR in|FATAL EXCEPTION|has died|child already has a parent|Invalid clipping' "$MATH_LOG" | head -n 120 || true
     math_rc=1

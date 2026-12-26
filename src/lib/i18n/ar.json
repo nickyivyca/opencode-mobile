@@ -258,7 +258,8 @@
         "connectCardTitle": "OpenCode Connect",
         "connectCardBadge": "قريبًا",
         "connectCardDesc": "اربط هاتفك بخادم opencode بلا إعداد نفق ولا ضبط جدار حماية. اتصال بلمسة واحدة من أي مكان.",
-        "advancedLink": "خيارات متقدمة (الأنفاق، السحابة، المصادقة)"
+        "advancedLink": "خيارات متقدمة (الأنفاق، السحابة، المصادقة)",
+        "pairingHint": "opencode 2: يمكنك لصق رابط من `opencode pair` هنا بدلًا من ذلك. سيملأ العنوان ويسجّل الدخول بلا كلمة مرور."
       },
       "waitlist": {
         "successText": "أنت على القائمة، وسنراسلك بالبريد عندما يصبح OpenCode Connect جاهزًا.",
@@ -281,7 +282,10 @@
       },
       "alerts": {
         "enterIp": "يُرجى إدخال عنوان IP لحاسوبك",
-        "connectionFailedMessage": "{{summary}}\n\nالهدف: {{target}}\nالخطأ: {{error}}"
+        "connectionFailedMessage": "{{summary}}\n\nالهدف: {{target}}\nالخطأ: {{error}}",
+        "pairingFailedTitle": "فشل الاقتران",
+        "pairingExpiredMessage": "انتهت صلاحية رابط الاقتران أو سبق استخدامه. شغّل `opencode pair` على الخادم للحصول على رابط جديد.",
+        "pairingFailedMessage": "تعذّر الاقتران بالخادم: {{error}}"
       }
     },
     "edit": {

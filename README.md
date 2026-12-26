@@ -1,8 +1,8 @@
 # OpenCode Mobile
 
 > **This is a fork** of [dzianisv/opencode-mobile](https://github.com/dzianisv/opencode-mobile)
-> (branch `feat/nicky`). It adds six changes, each also on its own branch based on upstream
-> `main`, so it can be taken alone:
+> (branch `feat/nicky`). It adds eight changes, each also on its own branch. The QR branch builds
+> on `feat/pairing-link`; the other branches are based on upstream `main`:
 >
 > | Feature | Branch |
 > |---|---|
@@ -12,6 +12,8 @@
 > | Fix: unsent composer text is kept per session, across leaving the session and app restarts | `feat/draft-persistence` |
 > | Fix: on an opencode 2.x server, a permission card goes away when the ask is answered elsewhere (2.x names the request `requestID`) | `fix/v2-permission-replied` |
 > | Long-press a session group header to make that directory the active project | `feat/project-header-base` |
+> | Fix: restore the Android image picker after the activity is recreated | `fix/image-picker-activity-recreation` |
+> | Scan a pairing QR with Binary Eye or another ZXing-compatible app, or paste its JSON contents | `feat/pairing-qr-intent` |
 >
 > Builds of this branch use the app ID `io.github.nickyivyca.opencode`, so they install beside the
 > upstream app. They are built without telemetry keys. The rest of this README is upstream's.

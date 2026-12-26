@@ -107,9 +107,9 @@ android {
     buildToolsVersion rootProject.ext.buildToolsVersion
     compileSdk rootProject.ext.compileSdkVersion
 
-    namespace 'cc.agentlabs.opencode'
+    namespace 'io.github.nickyivyca.opencode'
     defaultConfig {
-        applicationId 'cc.agentlabs.opencode'
+        applicationId 'io.github.nickyivyca.opencode'
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 63

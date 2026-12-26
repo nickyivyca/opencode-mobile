@@ -1,4 +1,4 @@
-package cc.agentlabs.opencode
+package io.github.nickyivyca.opencode
 
 import android.os.Build
 import android.os.Bundle

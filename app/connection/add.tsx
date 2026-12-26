@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import {
   View,
   Text,
@@ -22,7 +22,7 @@ import { probeConnection, shareReport } from "../../src/lib/diagnostics"
 import { captureDiagnostic } from "../../src/lib/sentry"
 import { parseUrl } from "../../src/lib/diagnostics-classify"
 import { buildAuth } from "../../src/lib/auth"
-import { parsePairingLink, redeemPairingLink, PairingError } from "../../src/lib/pairing"
+import { parsePairingInput, redeemPairingInput, PairingError } from "../../src/lib/pairing"
 import { AnalyticsEvent, track } from "../../src/lib/analytics"
 import { submitWaitlistSignup, buildWaitlistMailtoUrl, needsManualEscapeHatch, type QueuedSignup } from "../../src/lib/waitlist"
 import { flushPendingSignups, queuePendingSignup, readPendingSignups, dropPendingSignup } from "../../src/lib/waitlist-queue-storage"
@@ -49,6 +49,7 @@ export default function AddConnectionScreen() {
   const [username, setUsername] = useState("")
   const [password, setPassword] = useState("")
   const [isConnecting, setIsConnecting] = useState(false)
+  const scanInFlight = useRef(false)
   const [waitlistEmail, setWaitlistEmail] = useState("")
   // "queued" = the POST failed but the signup is persisted on-device and will
   // be retried on the next foreground/connectivity (AGE-87). It is NOT "sent".
@@ -102,14 +103,13 @@ export default function AddConnectionScreen() {
     return `${scheme}://${host}:${finalPort}`
   }
 
-  // A pasted opencode 2 pairing link replaces the address and the password:
-  // redeem it once, then show the server URL and keep the token as the
-  // password, so a retry after a failed save does not need a new link.
-  const redeemPastedLink = async (): Promise<{ url: string; secret: string } | null | "failed"> => {
-    const link = parsePairingLink(ip)
-    if (!link) return null
+  // A pairing link or QR payload replaces the address and the password. Keep
+  // the redeemed token so a retry after a failed save needs no new QR code.
+  const redeemPairingText = async (raw: string): Promise<{ url: string; secret: string } | null | "failed"> => {
+    const links = parsePairingInput(raw)
+    if (!links) return null
     try {
-      const token = await redeemPairingLink(link)
+      const { link, token } = await redeemPairingInput(links)
       setIp(link.baseUrl)
       setPassword(token)
       return { url: link.baseUrl, secret: token }
@@ -125,9 +125,9 @@ export default function AddConnectionScreen() {
     }
   }
 
-  const handleQuickConnect = async () => {
+  const handleQuickConnect = async (raw: string = ip) => {
     setIsConnecting(true)
-    const paired = await redeemPastedLink()
+    const paired = await redeemPairingText(raw)
     if (paired === "failed") {
       setIsConnecting(false)
       return
@@ -200,6 +200,28 @@ export default function AddConnectionScreen() {
         ],
       )
     }
+  }
+
+  const handleScan = async () => {
+    if (Platform.OS !== "android" || scanInFlight.current || isConnecting) return
+    scanInFlight.current = true
+    let raw: unknown
+    try {
+      const IntentLauncher = await import("expo-intent-launcher")
+      const result = await IntentLauncher.startActivityAsync("com.google.zxing.client.android.SCAN")
+      if (result.resultCode !== IntentLauncher.ResultCode.Success) return
+      raw = (result.extra as { SCAN_RESULT?: unknown } | undefined)?.SCAN_RESULT
+    } catch {
+      Alert.alert(t("connection.add.alerts.pairingFailedTitle"), t("connection.add.alerts.scannerUnavailableMessage"))
+      return
+    } finally {
+      scanInFlight.current = false
+    }
+    if (typeof raw !== "string" || !parsePairingInput(raw)) {
+      Alert.alert(t("connection.add.alerts.pairingFailedTitle"), t("connection.add.alerts.invalidQrMessage"))
+      return
+    }
+    await handleQuickConnect(raw)
   }
 
   const handleAdvancedSave = async () => {
@@ -397,6 +419,21 @@ export default function AddConnectionScreen() {
         </View>
         <Text style={[styles.usernameHint, isDark && styles.hintDark]}>{t("connection.add.quick.pairingHint")}</Text>
 
+        {Platform.OS === "android" && (
+          <TouchableOpacity
+            style={styles.advancedLink}
+            onPress={handleScan}
+            disabled={isConnecting}
+            accessibilityRole="button"
+            testID="connect-scan-button"
+          >
+            <Ionicons name="qr-code-outline" size={18} color={isDark ? "#888888" : "#666666"} />
+            <Text style={[styles.advancedLinkText, isDark && styles.hintDark]}>
+              {t("connection.add.quick.scanQrButton")}
+            </Text>
+          </TouchableOpacity>
+        )}
+
         {/* Optional name */}
         <Text style={[styles.label, isDark && styles.labelDark]}>{t("connection.add.quick.nameOptionalLabel")}</Text>
         <TextInput
@@ -431,7 +468,7 @@ export default function AddConnectionScreen() {
         {/* Connect button */}
         <TouchableOpacity
           style={[styles.connectButton, isDark && styles.connectButtonDark]}
-          onPress={handleQuickConnect}
+          onPress={() => handleQuickConnect()}
           disabled={isConnecting}
           testID="connect-submit-button"
         >

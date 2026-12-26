@@ -257,7 +257,8 @@
         "connectCardBadge": "قريبًا",
         "connectCardDesc": "اربط هاتفك بخادم opencode بلا إعداد نفق ولا ضبط جدار حماية. اتصال بلمسة واحدة من أي مكان.",
         "advancedLink": "خيارات متقدمة (الأنفاق، السحابة، المصادقة)",
-        "pairingHint": "opencode 2: يمكنك لصق رابط من `opencode pair` هنا بدلًا من ذلك. سيملأ العنوان ويسجّل الدخول بلا كلمة مرور."
+        "pairingHint": "opencode 2: الصق الرابط أو محتوى رمز QR من `opencode pair`، أو امسح الرمز بتطبيق مثل Binary Eye.",
+        "scanQrButton": "مسح رمز QR للاقتران"
       },
       "waitlist": {
         "successText": "أنت على القائمة، وسنراسلك بالبريد عندما يصبح OpenCode Connect جاهزًا.",
@@ -283,7 +284,9 @@
         "connectionFailedMessage": "{{summary}}\n\nالهدف: {{target}}\nالخطأ: {{error}}",
         "pairingFailedTitle": "فشل الاقتران",
         "pairingExpiredMessage": "انتهت صلاحية رابط الاقتران أو سبق استخدامه. شغّل `opencode pair` على الخادم للحصول على رابط جديد.",
-        "pairingFailedMessage": "تعذّر الاقتران بالخادم: {{error}}"
+        "pairingFailedMessage": "تعذّر الاقتران بالخادم: {{error}}",
+        "scannerUnavailableMessage": "لم يُعثر على تطبيق مسح متوافق. ثبّت Binary Eye أو الصق محتوى رمز QR بدلًا من ذلك.",
+        "invalidQrMessage": "رمز QR هذا ليس رمز اقتران OpenCode."
       }
     },
     "edit": {

@@ -1,6 +1,6 @@
 import { test, describe } from "node:test"
 import assert from "node:assert/strict"
-import { parsePairingLink, redeemPairingLink, PairingError } from "./pairing.ts"
+import { parsePairingLink, parsePairingInput, redeemPairingLink, redeemPairingInput, PairingError } from "./pairing.ts"
 
 describe("parsePairingLink", () => {
   test("plain link", () => {
@@ -37,6 +37,44 @@ describe("parsePairingLink", () => {
     ]) {
       assert.equal(parsePairingLink(raw), null, raw)
     }
+  })
+})
+
+describe("parsePairingInput", () => {
+  test("accepts the CLI QR JSON and preserves URL order", () => {
+    const raw = JSON.stringify({
+      code: "AbC-12_x",
+      urls: ["http://192.168.1.20:4095", "https://devbox.example.com/oc/"],
+    })
+    assert.deepEqual(parsePairingInput(raw), [
+      { baseUrl: "http://192.168.1.20:4095", code: "AbC-12_x" },
+      { baseUrl: "https://devbox.example.com/oc", code: "AbC-12_x" },
+    ])
+  })
+
+  test("accepts a plain pairing link and deduplicates QR URLs", () => {
+    const link = "http://192.168.1.20:4096/auth/connect/AbC-12_x"
+    assert.deepEqual(parsePairingInput(link), [{ baseUrl: "http://192.168.1.20:4096", code: "AbC-12_x" }])
+    const raw = JSON.stringify({ code: "abc", urls: ["http://192.168.1.20:4096/", "http://192.168.1.20:4096"] })
+    assert.deepEqual(parsePairingInput(raw), [{ baseUrl: "http://192.168.1.20:4096", code: "abc" }])
+  })
+
+  test("rejects malformed or unsafe pairing claims", () => {
+    const invalid = [
+      "",
+      "null",
+      "[]",
+      "not json",
+      JSON.stringify({ code: "abc" }),
+      JSON.stringify({ code: "bad code", urls: ["http://192.168.1.20"] }),
+      JSON.stringify({ code: "abc", urls: [] }),
+      JSON.stringify({ code: "abc", urls: ["https://user:pass@example.com"] }),
+      JSON.stringify({ code: "abc", urls: ["https://example.com/?token=secret"] }),
+      JSON.stringify({ code: "abc", urls: ["ftp://example.com"] }),
+      JSON.stringify({ code: "abc", urls: ["http://192.168.1.20"], password: "secret" }),
+      JSON.stringify({ code: "abc", urls: ["http://192.168.1.20"], username: "opencode" }),
+    ]
+    for (const raw of invalid) assert.equal(parsePairingInput(raw), null, raw)
   })
 })
 
@@ -79,10 +117,58 @@ describe("redeemPairingLink", () => {
     )
   })
 
-  test("a network error is reported as failed", async () => {
+  test("a network error is reported as unreachable", async () => {
     const failing = (async () => {
       throw new Error("ECONNREFUSED")
     }) as typeof fetch
-    await assert.rejects(redeemPairingLink(link, failing), (err: unknown) => err instanceof PairingError && err.kind === "failed")
+    await assert.rejects(redeemPairingLink(link, failing), (err: unknown) => err instanceof PairingError && err.kind === "unreachable")
+  })
+})
+
+describe("redeemPairingInput", () => {
+  const links = [
+    { baseUrl: "http://192.168.1.20:4095", code: "abc" },
+    { baseUrl: "http://192.168.1.21:4095", code: "abc" },
+  ]
+
+  test("falls back after a network failure and returns the successful URL", async () => {
+    const seen: string[] = []
+    const fetchImpl = (async (input: unknown) => {
+      const url = String(input)
+      seen.push(url)
+      if (url.includes("192.168.1.20")) throw new Error("ECONNREFUSED")
+      return new Response('{"token":"1831440448.mac_-Z9"}', { status: 200 })
+    }) as typeof fetch
+    assert.deepEqual(await redeemPairingInput(links, fetchImpl), {
+      link: links[1],
+      token: "1831440448.mac_-Z9",
+    })
+    assert.equal(seen.length, 2)
+  })
+
+  test("does not try another URL after expiry", async () => {
+    let calls = 0
+    const fetchImpl = (async () => {
+      calls++
+      return new Response("{}", { status: 401 })
+    }) as typeof fetch
+    await assert.rejects(
+      redeemPairingInput(links, fetchImpl),
+      (err: unknown) => err instanceof PairingError && err.kind === "expired",
+    )
+    assert.equal(calls, 1)
+  })
+
+  test("does not try another URL after a protocol failure", async () => {
+    let calls = 0
+    const fetchImpl = (async () => {
+      calls++
+      return new Response("<html></html>", { status: 200 })
+    }) as typeof fetch
+    await assert.rejects(
+      redeemPairingInput(links, fetchImpl),
+      (err: unknown) => err instanceof PairingError && err.kind === "failed",
+    )
+    assert.equal(calls, 1)
   })
 })

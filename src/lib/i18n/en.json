@@ -266,7 +266,8 @@
         "connectCardBadge": "Coming Soon",
         "connectCardDesc": "Bridge your phone to your opencode server — no tunnel setup, no firewall config. One-tap connect from anywhere.",
         "advancedLink": "Advanced options (tunnels, cloud, auth)",
-        "pairingHint": "opencode 2: you can paste a link from `opencode pair` here instead. It fills in the address and signs in without a password."
+        "pairingHint": "opencode 2: paste a link or QR contents from `opencode pair`, or scan the QR with an app such as Binary Eye.",
+        "scanQrButton": "Scan pairing QR"
       },
       "waitlist": {
         "successText": "You're on the list — we'll email you when OpenCode Connect is ready.",
@@ -292,7 +293,9 @@
         "connectionFailedMessage": "{{summary}}\n\nTarget: {{target}}\nError: {{error}}",
         "pairingFailedTitle": "Pairing failed",
         "pairingExpiredMessage": "The pairing link expired or was already used. Run `opencode pair` on the server for a new link.",
-        "pairingFailedMessage": "Could not pair with the server: {{error}}"
+        "pairingFailedMessage": "Could not pair with the server: {{error}}",
+        "scannerUnavailableMessage": "No compatible scanner app was found. Install Binary Eye or paste the QR contents instead.",
+        "invalidQrMessage": "That QR code is not an OpenCode pairing code."
       }
     },
     "edit": {

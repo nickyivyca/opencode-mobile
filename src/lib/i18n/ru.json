@@ -266,7 +266,8 @@
         "connectCardBadge": "Скоро",
         "connectCardDesc": "Свяжите телефон с вашим сервером opencode — без настройки туннелей и фаервола. Подключение в одно касание откуда угодно.",
         "advancedLink": "Расширенные настройки (туннели, облако, аутентификация)",
-        "pairingHint": "opencode 2: сюда можно вставить ссылку из `opencode pair`. Она заполнит адрес и выполнит вход без пароля."
+        "pairingHint": "opencode 2: вставьте ссылку или содержимое QR-кода из `opencode pair` либо сканируйте QR-код приложением, например Binary Eye.",
+        "scanQrButton": "Сканировать QR-код сопряжения"
       },
       "waitlist": {
         "successText": "Вы в списке — мы напишем вам, когда OpenCode Connect будет готов.",
@@ -292,7 +293,9 @@
         "connectionFailedMessage": "{{summary}}\n\nЦель: {{target}}\nОшибка: {{error}}",
         "pairingFailedTitle": "Не удалось выполнить сопряжение",
         "pairingExpiredMessage": "Срок действия ссылки истёк, или она уже использована. Выполните `opencode pair` на сервере, чтобы получить новую.",
-        "pairingFailedMessage": "Не удалось выполнить сопряжение с сервером: {{error}}"
+        "pairingFailedMessage": "Не удалось выполнить сопряжение с сервером: {{error}}",
+        "scannerUnavailableMessage": "Совместимый сканер не найден. Установите Binary Eye или вставьте содержимое QR-кода.",
+        "invalidQrMessage": "Этот QR-код не является кодом сопряжения OpenCode."
       }
     },
     "edit": {

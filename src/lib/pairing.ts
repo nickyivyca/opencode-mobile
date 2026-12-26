@@ -13,8 +13,8 @@ export interface PairingLink {
 }
 
 export class PairingError extends Error {
-  readonly kind: "expired" | "failed"
-  constructor(kind: "expired" | "failed", message: string) {
+  readonly kind: "expired" | "failed" | "unreachable"
+  constructor(kind: "expired" | "failed" | "unreachable", message: string) {
     super(message)
     this.name = "PairingError"
     this.kind = kind
@@ -41,6 +41,51 @@ export function parsePairingLink(raw: string): PairingLink | null {
   return { baseUrl: `${url.protocol}//${url.host}${prefix}`, code: match[2] }
 }
 
+function qrBaseUrl(raw: string): string | null {
+  if (raw.length > 2048) return null
+  let url: URL
+  try {
+    url = new URL(raw)
+  } catch {
+    return null
+  }
+  if (!/^https?:$/.test(url.protocol) || url.username || url.password || url.search || url.hash) return null
+  return `${url.protocol}//${url.host}${url.pathname.replace(/\/+$/, "")}`
+}
+
+/**
+ * Parse either a printed pairing link or the JSON encoded by the CLI's QR:
+ * {"code":"…","urls":["http://host:port", …]}. URLs stay in payload order.
+ */
+export function parsePairingInput(raw: string): PairingLink[] | null {
+  const link = parsePairingLink(raw)
+  if (link) return [link]
+
+  let body: unknown
+  try {
+    body = JSON.parse(raw.trim())
+  } catch {
+    return null
+  }
+  if (!body || typeof body !== "object" || Array.isArray(body)) return null
+  const claim = body as { code?: unknown; urls?: unknown; username?: unknown; password?: unknown }
+  if (claim.username !== undefined || claim.password !== undefined) return null
+  if (typeof claim.code !== "string" || claim.code.length > 512 || !/^[A-Za-z0-9_-]+$/.test(claim.code)) return null
+  if (!Array.isArray(claim.urls) || claim.urls.length === 0 || claim.urls.length > 16) return null
+
+  const links: PairingLink[] = []
+  const seen = new Set<string>()
+  for (const candidate of claim.urls) {
+    if (typeof candidate !== "string") return null
+    const baseUrl = qrBaseUrl(candidate.trim())
+    if (!baseUrl) return null
+    if (seen.has(baseUrl)) continue
+    seen.add(baseUrl)
+    links.push({ baseUrl, code: claim.code })
+  }
+  return links.length > 0 ? links : null
+}
+
 /** Redeem a pairing link for a session token. The link works only once. */
 export async function redeemPairingLink(
   link: PairingLink,
@@ -57,7 +102,7 @@ export async function redeemPairingLink(
       signal: controller.signal,
     })
   } catch (err) {
-    throw new PairingError("failed", `Could not reach the server: ${err instanceof Error ? err.message : String(err)}`)
+    throw new PairingError("unreachable", `Could not reach the server: ${err instanceof Error ? err.message : String(err)}`)
   } finally {
     clearTimeout(timer)
   }
@@ -78,4 +123,22 @@ export async function redeemPairingLink(
     throw new PairingError("failed", "The server did not answer with a token (is it opencode 2?)")
   }
   return token
+}
+
+/** Try alternate server URLs only when the preceding URL could not be reached. */
+export async function redeemPairingInput(
+  links: PairingLink[],
+  fetchImpl: typeof fetch = fetch,
+): Promise<{ link: PairingLink; token: string }> {
+  let last: PairingError | null = null
+  for (const link of links) {
+    try {
+      const token = await redeemPairingLink(link, fetchImpl)
+      return { link, token }
+    } catch (err) {
+      if (!(err instanceof PairingError) || err.kind !== "unreachable") throw err
+      last = err
+    }
+  }
+  throw last ?? new PairingError("failed", "The QR code contains no server URLs")
 }

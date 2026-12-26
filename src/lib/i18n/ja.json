@@ -266,7 +266,8 @@
         "connectCardBadge": "近日公開",
         "connectCardDesc": "スマートフォンとopencodeサーバーをつなぎます。トンネルやファイアウォールの設定は不要で、どこからでもワンタップで接続できます。",
         "advancedLink": "詳細オプション（トンネル、クラウド、認証）",
-        "pairingHint": "opencode 2: ここに `opencode pair` のリンクを貼り付けることもできます。アドレスが入力され、パスワードなしでサインインします。"
+        "pairingHint": "opencode 2: `opencode pair` のリンクまたは QR の内容を貼り付けるか、Binary Eye などのアプリで QR をスキャンしてください。",
+        "scanQrButton": "ペアリング QR をスキャン"
       },
       "waitlist": {
         "successText": "登録しました。OpenCode Connectの準備ができたら、メールでお知らせします。",
@@ -292,7 +293,9 @@
         "connectionFailedMessage": "{{summary}}\n\n接続先：{{target}}\nエラー：{{error}}",
         "pairingFailedTitle": "ペアリングに失敗しました",
         "pairingExpiredMessage": "ペアリングリンクの有効期限が切れたか、すでに使用されています。サーバーで `opencode pair` を実行して新しいリンクを取得してください。",
-        "pairingFailedMessage": "サーバーとペアリングできませんでした: {{error}}"
+        "pairingFailedMessage": "サーバーとペアリングできませんでした: {{error}}",
+        "scannerUnavailableMessage": "対応するスキャナーアプリが見つかりません。Binary Eye をインストールするか、QR の内容を貼り付けてください。",
+        "invalidQrMessage": "この QR コードは OpenCode のペアリングコードではありません。"
       }
     },
     "edit": {

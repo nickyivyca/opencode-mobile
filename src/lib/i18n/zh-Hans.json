@@ -335,6 +335,7 @@
     "actions": {
       "rename": "重命名"
     },
+    "groupHeaderHint": "点按以折叠或展开。长按以将此项目设为当前项目。",
     "alerts": {
       "renameFailedTitle": "重命名失败",
       "renameFailedMessage": "无法重命名该会话。请重试。",
@@ -342,7 +343,9 @@
       "deleteMessage": "删除 \"{{title}}\"？",
       "deleteFailedTitle": "删除失败",
       "deleteFailedMessage": "无法删除该会话。请重试。",
-      "createFailedMessage": "创建会话失败。请检查网络连接后重试。"
+      "createFailedMessage": "创建会话失败。请检查网络连接后重试。",
+      "switchDirectoryFailedTitle": "无法切换项目",
+      "switchDirectoryFailedMessage": "无法切换到此项目。请重试。"
     },
     "empty": {
       "noConnectionTitle": "无连接",

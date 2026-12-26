@@ -974,10 +974,15 @@ export function createMockOpencodeServer(opts: MockServerOptions) {
     }
 
     if (method === "GET" && path === "/project/current") {
+      const directory = requestDirectory(req)
+      const name =
+        directory === DEFAULT_DIRECTORY
+          ? "mock-project"
+          : directory.split("/").filter(Boolean).pop() || "mock-project"
       return json(res, 200, {
         id: "mock-project",
-        name: "mock-project",
-        path: { cwd: "/mock/project", root: "/mock/project", absolute: "/mock/project" },
+        name,
+        path: { cwd: directory, root: directory, absolute: directory },
       })
     }
     if (method === "GET" && path === "/project") {

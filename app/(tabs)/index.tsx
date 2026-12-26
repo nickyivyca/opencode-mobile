@@ -30,6 +30,7 @@ import { DirectorySwitcher, DirectoryBrowserSheet } from "../../src/components/c
 import { groupByDirectory } from "../../src/lib/session-grouping"
 import { UpdateBanner } from "../../src/components/UpdateBanner"
 import { nameOf } from "../../src/lib/path-utils"
+import { isActiveDirectory } from "../../src/lib/project-directory"
 import { SETUP_GUIDE_URL } from "../../src/lib/links"
 
 function formatTime(timestamp: number, t: (key: string, opts?: Record<string, unknown>) => string): string {
@@ -115,16 +116,40 @@ function GroupHeader({
   row,
   isDark,
   onToggle,
+  onActivate,
 }: {
   row: { directory: string; shortName: string; count: number; collapsed: boolean }
   isDark: boolean
   onToggle: () => void
+  onActivate: () => void
 }) {
+  const { t } = useTranslation()
+  // A long-press activates the project; it must never also toggle collapse.
+  // React Native normally suppresses onPress after onLongPress, but track it
+  // explicitly so the two gestures stay independent on every platform.
+  const longPressHandled = useRef(false)
+
   return (
     <TouchableOpacity
       style={[styles.groupHeader, isDark && styles.groupHeaderDark]}
-      onPress={onToggle}
+      onPressIn={() => {
+        longPressHandled.current = false
+      }}
+      onPress={() => {
+        if (longPressHandled.current) return
+        onToggle()
+      }}
+      onLongPress={() => {
+        longPressHandled.current = true
+        onActivate()
+      }}
+      delayLongPress={500}
       activeOpacity={0.7}
+      testID={`group-header-${row.directory}`}
+      accessibilityRole="button"
+      accessibilityLabel={row.shortName}
+      accessibilityHint={t("sessionsList.groupHeaderHint")}
+      accessibilityState={{ expanded: !row.collapsed }}
     >
       <Ionicons name="folder-outline" size={16} color={isDark ? "#8b5cf6" : "#6d28d9"} />
       <Text style={[styles.groupHeaderText, isDark && styles.textDark]} numberOfLines={1}>
@@ -271,6 +296,31 @@ export default function SessionsScreen() {
     [switchDirectory, loadSessions, refreshProject, loadCatalog],
   )
 
+  // Long-pressing a group header makes that row's exact directory the active
+  // base. A tap still only collapses/expands (see GroupHeader). This reuses
+  // the existing switch path; there is no new server API or parent lookup.
+  const switchInFlight = useRef(false)
+  const activateGroupDirectory = useCallback(
+    async (directory: string) => {
+      if (!activeConnection) return
+      if (switchInFlight.current) return
+      if (isActiveDirectory(directory, activeConnection.directory, currentProject?.path?.absolute)) return
+      switchInFlight.current = true
+      try {
+        await handleSwitchDirectory(directory)
+      } catch (err) {
+        console.error("Switch directory failed:", err)
+        Alert.alert(
+          t("sessionsList.alerts.switchDirectoryFailedTitle"),
+          t("sessionsList.alerts.switchDirectoryFailedMessage"),
+        )
+      } finally {
+        switchInFlight.current = false
+      }
+    },
+    [activeConnection, currentProject?.path?.absolute, handleSwitchDirectory, t],
+  )
+
   useFocusEffect(
     useCallback(() => {
       if (client) {
@@ -343,7 +393,12 @@ export default function SessionsScreen() {
   const renderRow = useCallback(
     ({ item: row }: { item: ListRow }) =>
       row.type === "header" ? (
-        <GroupHeader row={row} isDark={isDark} onToggle={() => toggleGroup(row.directory)} />
+        <GroupHeader
+          row={row}
+          isDark={isDark}
+          onToggle={() => toggleGroup(row.directory)}
+          onActivate={() => activateGroupDirectory(row.directory)}
+        />
       ) : (
         <SessionItem
           session={row.session}
@@ -352,7 +407,7 @@ export default function SessionsScreen() {
           onDelete={() => handleDelete(row.session)}
         />
       ),
-    [isDark, toggleGroup, handleRename, handleDelete],
+    [isDark, toggleGroup, activateGroupDirectory, handleRename, handleDelete],
   )
 
   const onCreateSession = async () => {

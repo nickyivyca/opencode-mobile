@@ -335,6 +335,7 @@
     "actions": {
       "rename": "إعادة التسمية"
     },
+    "groupHeaderHint": "اضغط للطي أو التوسيع. اضغط مطولًا لجعل هذا هو المشروع الحالي.",
     "alerts": {
       "renameFailedTitle": "فشلت إعادة التسمية",
       "renameFailedMessage": "تعذّرت إعادة تسمية الجلسة. يُرجى المحاولة مرة أخرى.",
@@ -342,7 +343,9 @@
       "deleteMessage": "حذف \"{{title}}\"؟",
       "deleteFailedTitle": "فشل الحذف",
       "deleteFailedMessage": "تعذّر حذف الجلسة. يُرجى المحاولة مرة أخرى.",
-      "createFailedMessage": "فشل إنشاء الجلسة. تحقق من اتصالك وحاول مرة أخرى."
+      "createFailedMessage": "فشل إنشاء الجلسة. تحقق من اتصالك وحاول مرة أخرى.",
+      "switchDirectoryFailedTitle": "تعذّر تبديل المشروع",
+      "switchDirectoryFailedMessage": "تعذّر التبديل إلى هذا المشروع. يُرجى المحاولة مرة أخرى."
     },
     "empty": {
       "noConnectionTitle": "لا يوجد اتصال",

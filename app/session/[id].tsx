@@ -46,6 +46,8 @@ import {
 import { useSessions } from "../../src/stores/sessions"
 import { useEvents, refreshPending } from "../../src/stores/events"
 import { useConnections } from "../../src/stores/connections"
+import { draftKey } from "../../src/lib/drafts"
+import { useSessionDraft } from "../../src/lib/use-session-draft"
 import { useAuth } from "../../src/stores/auth"
 import { useCatalog } from "../../src/stores/catalog"
 import { useSettings } from "../../src/stores/settings"
@@ -240,6 +242,9 @@ export default function SessionScreen() {
   const modelSheetRef = useRef<BottomSheet>(null)
   const variantSheetRef = useRef<BottomSheet>(null)
   const [input, setInput] = useState("")
+  // Unsent text survives leaving the session and the app being killed.
+  const draftConnectionID = useConnections((s) => s.activeConnection?.id)
+  useSessionDraft(draftKey(draftConnectionID, id), input, setInput)
   const [attachments, setAttachments] = useState<Attachment[]>([])
   const [showInfo, setShowInfo] = useState(false)
 

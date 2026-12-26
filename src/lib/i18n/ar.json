@@ -182,6 +182,8 @@
       "authRequiredMessage": "المصادقة الحيوية مطلوبة للإرسال. يُرجى المحاولة مرة أخرى.",
       "sendFailedTitle": "لم تُرسَل الرسالة",
       "sendFailedMessage": "تعذّر إرسال رسالتك. تحقق من اتصالك وحاول مرة أخرى.",
+      "compactFailedTitle": "فشل الضغط",
+      "compactFailedMessage": "تعذّر ضغط الجلسة. تحقق من الاتصال وحاول مرة أخرى.",
       "replyFailedTitle": "فشل الرد",
       "replyFailedMessage": "تعذّر إرسال ردك. يُرجى المحاولة مرة أخرى.",
       "rejectFailedTitle": "فشل الرفض",

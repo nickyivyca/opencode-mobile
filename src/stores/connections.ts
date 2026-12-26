@@ -389,8 +389,10 @@ export const useConnections = create<ConnectionsState>((set, get) => ({
 
     try {
       const project = await client.project.current()
+      if (get().client !== client) return
       set({ currentProject: project })
     } catch {
+      if (get().client !== client) return
       set({ currentProject: null })
     }
   },

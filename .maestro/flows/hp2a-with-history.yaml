@@ -1,4 +1,4 @@
-appId: cc.agentlabs.opencode
+appId: ${APP_ID || "cc.agentlabs.opencode"}
 name: HP2a-with-history - history retention loaded, then 25MiB part
 ---
 - launchApp

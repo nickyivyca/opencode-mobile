@@ -1,4 +1,4 @@
-appId: cc.agentlabs.opencode
+appId: ${APP_ID || "cc.agentlabs.opencode"}
 name: HP4 - 50MiB SSE event oversize drop reconciles via resync
 ---
 - launchApp

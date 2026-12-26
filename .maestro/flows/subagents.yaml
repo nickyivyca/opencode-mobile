@@ -1,4 +1,4 @@
-appId: cc.agentlabs.opencode
+appId: ${APP_ID || "cc.agentlabs.opencode"}
 name: Subagents section - parent detail lists children with live status (#187)
 ---
 # Read-only subagent surface (issue #187): a parent detail screen shows a

@@ -1,4 +1,4 @@
-appId: cc.agentlabs.opencode
+appId: ${APP_ID || "cc.agentlabs.opencode"}
 name: HP6 - oversize permission event + 5MiB permission list reconcile
 ---
 - launchApp

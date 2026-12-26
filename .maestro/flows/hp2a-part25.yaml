@@ -1,4 +1,4 @@
-appId: cc.agentlabs.opencode
+appId: ${APP_ID || "cc.agentlabs.opencode"}
 name: HP2a - 25MiB single tool part (truncation affordance + END)
 ---
 - launchApp

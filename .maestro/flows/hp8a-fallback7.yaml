@@ -1,4 +1,4 @@
-appId: cc.agentlabs.opencode
+appId: ${APP_ID || "cc.agentlabs.opencode"}
 name: HP8a - A15a capped fallback parses 7.9MiB body (7.6MiB part)
 ---
 - launchApp:

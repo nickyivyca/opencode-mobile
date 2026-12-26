@@ -1,4 +1,4 @@
-appId: cc.agentlabs.opencode
+appId: ${APP_ID || "cc.agentlabs.opencode"}
 name: HP3a - 5MiB text part (BEGIN + marker + END)
 ---
 - launchApp

@@ -1,4 +1,4 @@
-appId: cc.agentlabs.opencode
+appId: ${APP_ID || "cc.agentlabs.opencode"}
 name: Activation - positive path (consent -> connect -> send message)
 ---
 # Positive activation flow: first launch -> telemetry consent -> quick connect

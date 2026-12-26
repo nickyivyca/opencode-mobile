@@ -1,4 +1,4 @@
-appId: cc.agentlabs.opencode
+appId: ${APP_ID || "cc.agentlabs.opencode"}
 name: HP6s - select-text sheet on 100MiB-part message (opens <=5s, marker visible)
 ---
 - launchApp

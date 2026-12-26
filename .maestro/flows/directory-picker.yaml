@@ -1,4 +1,4 @@
-appId: cc.agentlabs.opencode
+appId: ${APP_ID || "cc.agentlabs.opencode"}
 name: Directory picker - browse server folders and create a session in one
 ---
 # New-feature regression coverage for DirectoryBrowserSheet

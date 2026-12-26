@@ -1,4 +1,4 @@
-appId: cc.agentlabs.opencode
+appId: ${APP_ID || "cc.agentlabs.opencode"}
 name: HP5 - v2 envelope 100MiB part behind 2000 marker rows + Load full
 ---
 # Fresh connect so server detection re-runs against the v2 mock.

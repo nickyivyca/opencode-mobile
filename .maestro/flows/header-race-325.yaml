@@ -1,4 +1,4 @@
-appId: cc.agentlabs.opencode
+appId: ${APP_ID || "cc.agentlabs.opencode"}
 name: Header race entry/switch stress - Sentry OPENCODE-MOBILE-6 regression (issue 325)
 ---
 # Regression scenario for issue #325 (Phases 1-4) and issue #357

@@ -1,4 +1,4 @@
-appId: cc.agentlabs.opencode
+appId: ${APP_ID || "cc.agentlabs.opencode"}
 name: HP7b - fallback small-message depth reaches oldest (row-streaming transient)
 ---
 - launchApp

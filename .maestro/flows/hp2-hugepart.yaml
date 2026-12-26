@@ -1,4 +1,4 @@
-appId: cc.agentlabs.opencode
+appId: ${APP_ID || "cc.agentlabs.opencode"}
 name: HP2 - 100MiB tool part + Load full target hydration
 ---
 - launchApp

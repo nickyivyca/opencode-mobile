@@ -1,4 +1,4 @@
-appId: cc.agentlabs.opencode
+appId: ${APP_ID || "cc.agentlabs.opencode"}
 name: LaTeX math rendering - issue 361
 ---
 # Acceptance 3 emulator proof (docs/latex-math.md): seeded session

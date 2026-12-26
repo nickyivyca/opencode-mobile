@@ -1,4 +1,4 @@
-appId: cc.agentlabs.opencode
+appId: ${APP_ID || "cc.agentlabs.opencode"}
 name: HP4b - under-cap SSE event applies directly (no resync GET)
 ---
 - launchApp

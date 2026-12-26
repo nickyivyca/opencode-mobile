@@ -1,4 +1,4 @@
-appId: cc.agentlabs.opencode
+appId: ${APP_ID || "cc.agentlabs.opencode"}
 name: HP8c - A15c gzip fallback body over cap errors (decompressed count)
 ---
 - launchApp

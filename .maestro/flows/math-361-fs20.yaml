@@ -1,4 +1,4 @@
-appId: cc.agentlabs.opencode
+appId: ${APP_ID || "cc.agentlabs.opencode"}
 name: LaTeX math rendering fontScale 2 dark - issue 361
 ---
 # Second pass of the #361 emulator proof, run by scripts/run-e2e-flows.sh

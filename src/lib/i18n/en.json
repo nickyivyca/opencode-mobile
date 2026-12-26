@@ -349,6 +349,7 @@
     "actions": {
       "rename": "Rename"
     },
+    "groupHeaderHint": "Tap to collapse or expand. Long press to make this the current project.",
     "alerts": {
       "renameFailedTitle": "Rename failed",
       "renameFailedMessage": "Could not rename the session. Please try again.",
@@ -356,7 +357,9 @@
       "deleteMessage": "Delete \"{{title}}\"?",
       "deleteFailedTitle": "Delete failed",
       "deleteFailedMessage": "Could not delete the session. Please try again.",
-      "createFailedMessage": "Failed to create session. Check your connection and try again."
+      "createFailedMessage": "Failed to create session. Check your connection and try again.",
+      "switchDirectoryFailedTitle": "Could not switch project",
+      "switchDirectoryFailedMessage": "Could not switch to this project. Please try again."
     },
     "empty": {
       "noConnectionTitle": "No Connection",

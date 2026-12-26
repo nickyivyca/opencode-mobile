@@ -349,6 +349,7 @@
     "actions": {
       "rename": "名前を変更"
     },
+    "groupHeaderHint": "タップで折りたたみ／展開します。長押しでこのプロジェクトを現在のプロジェクトにします。",
     "alerts": {
       "renameFailedTitle": "名前を変更できませんでした",
       "renameFailedMessage": "セッション名を変更できませんでした。もう一度お試しください。",
@@ -356,7 +357,9 @@
       "deleteMessage": "「{{title}}」を削除しますか？",
       "deleteFailedTitle": "削除できませんでした",
       "deleteFailedMessage": "セッションを削除できませんでした。もう一度お試しください。",
-      "createFailedMessage": "セッションを作成できませんでした。接続を確認して、もう一度お試しください。"
+      "createFailedMessage": "セッションを作成できませんでした。接続を確認して、もう一度お試しください。",
+      "switchDirectoryFailedTitle": "プロジェクトを切り替えできませんでした",
+      "switchDirectoryFailedMessage": "このプロジェクトに切り替えできませんでした。もう一度お試しください。"
     },
     "empty": {
       "noConnectionTitle": "未接続",

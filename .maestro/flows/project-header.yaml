@@ -1,0 +1,88 @@
+appId: cc.agentlabs.opencode
+name: Project header long-press switches the active base directory
+---
+# Regression coverage for the Sessions-screen GroupHeader long-press feature
+# (app/(tabs)/index.tsx + src/lib/project-directory.ts). Uses the same mock
+# instance as all-sessions.yaml: port 4098 with --seed-sessions, which
+# provides two directory groups:
+#   seed-default -> /mock/project
+#   seed-other   -> /mock/project/other-dir
+#
+# NOT yet run on an emulator; kept in NEWER_FLOWS (non-blocking) until that
+# hardening pass.
+
+- launchApp:
+    clearState: true
+- assertVisible:
+    id: "telemetry-consent-card"
+- tapOn:
+    id: "telemetry-decline-button"
+
+- assertVisible:
+    text: "No Connection"
+- tapOn:
+    id: "add-connection-button"
+- tapOn:
+    id: "connect-ip-input"
+- inputText: "127.0.0.1:4098"
+- hideKeyboard
+- tapOn:
+    id: "connect-submit-button"
+
+- extendedWaitUntil:
+    visible:
+      id: "connection-status-dot"
+    timeout: 40000
+- extendedWaitUntil:
+    visible:
+      text: "Default Project Session"
+    timeout: 15000
+- assertVisible:
+    text: "Cross-Project Session"
+- assertVisible:
+    id: "group-header-/mock/project"
+- assertVisible:
+    id: "group-header-/mock/project/other-dir"
+
+# Normal tap is collapse-only: the other group's session disappears and comes
+# back, without changing the active base.
+- tapOn:
+    id: "group-header-/mock/project/other-dir"
+- assertNotVisible:
+    text: "Cross-Project Session"
+- tapOn:
+    id: "group-header-/mock/project/other-dir"
+- extendedWaitUntil:
+    visible:
+      text: "Cross-Project Session"
+    timeout: 5000
+
+# Long-press switches the active base to that row's exact directory.
+- longPressOn:
+    id: "group-header-/mock/project/other-dir"
+- extendedWaitUntil:
+    visible:
+      text: "other-dir"
+    timeout: 10000
+- assertNotVisible:
+    text: "Could not switch project"
+
+# Tap still collapses after a long-press (long-press did not toggle collapse).
+- tapOn:
+    id: "group-header-/mock/project/other-dir"
+- assertNotVisible:
+    text: "Cross-Project Session"
+- tapOn:
+    id: "group-header-/mock/project/other-dir"
+- extendedWaitUntil:
+    visible:
+      text: "Cross-Project Session"
+    timeout: 5000
+
+# Long-pressing the other header switches back to /mock/project.
+- longPressOn:
+    id: "group-header-/mock/project"
+- extendedWaitUntil:
+    visible:
+      text: "mock-project"
+    timeout: 10000

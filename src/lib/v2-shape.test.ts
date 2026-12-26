@@ -305,6 +305,35 @@ test("permission and form events feed the pending registry and the prompt UI sha
   assert.equal(pendingRequestInfo("frm_1"), undefined)
 })
 
+test("2.x permission.replied (data.requestID, no data.id) clears the card", () => {
+  const t = new V2EventTranslator()
+  t.translate(ev("permission.asked", { id: "per_r1", sessionID: "s1", action: "edit", resources: ["a.ts"] }))
+  const out = t.translate(ev("permission.replied", { sessionID: "s1", requestID: "per_r1", reply: "once" }))
+  assert.equal(out.length, 1)
+  assert.equal(out[0].type, "permission.replied")
+  assert.deepEqual(out[0].properties, { sessionID: "s1", requestID: "per_r1" })
+  assert.equal(pendingRequestInfo("per_r1"), undefined)
+})
+
+test("permission.replied without sessionID takes the session remembered from the ask", () => {
+  const t = new V2EventTranslator()
+  t.translate(ev("permission.asked", { id: "per_r2", sessionID: "s2", action: "bash", resources: ["ls"] }))
+  const out = t.translate(ev("permission.replied", { requestID: "per_r2", reply: "reject" }))
+  assert.deepEqual(out.map((e) => [e.type, e.properties]), [["permission.replied", { sessionID: "s2", requestID: "per_r2" }]])
+})
+
+test("permission.rejected with only data.id still maps", () => {
+  const t = new V2EventTranslator()
+  t.translate(ev("permission.asked", { id: "per_r3", sessionID: "s3", action: "bash", resources: ["ls"] }))
+  const out = t.translate(ev("permission.rejected", { id: "per_r3" }))
+  assert.deepEqual(out.map((e) => [e.type, e.properties]), [["permission.replied", { sessionID: "s3", requestID: "per_r3" }]])
+})
+
+test("permission.replied with neither requestID nor id maps to nothing", () => {
+  const t = new V2EventTranslator()
+  assert.deepEqual(t.translate(ev("permission.replied", { sessionID: "s1", reply: "once" })), [])
+})
+
 test("form.created also maps when the payload is flat", () => {
   const t = new V2EventTranslator()
   const out = t.translate(
